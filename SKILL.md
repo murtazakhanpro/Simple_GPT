@@ -1,144 +1,40 @@
----
-name: chatgpt-like-chat-app
-description: Build or modify a ChatGPT-like AI chat application using Streamlit, FastAPI, LangGraph, the Groq API and SQLite, with New Chat, chat history, resume chat, short-term memory and permanent cross-chat memory. Use this skill whenever the user asks to create, extend or debug this chat app, its UI, its API, its LangGraph persistence or its memory, even if they only mention one part.
----
+# SKILL: Doomsday Tactical Glassmorphism UI for Pak GPT
 
-# ChatGPT-Like AI Chat Application
+## 1. Project Architecture & Strict File Scope
+- **Target Files ONLY:** Modify **ONLY** `frontend/styles.py` and `frontend/app.py` (keep `pak_flag_logo.png` asset usage intact).
+- **Protected Directories (DO NOT TOUCH):** Do **NOT** modify anything inside `backend/`, `config/`, `database/`, `graph/`, `llm/`, or `memory/`. All FastAPI endpoints, LangGraph flows, SQLite (`chat.db`) persistence, Groq LLM logic, and Permanent Memory functions must remain 100% unchanged.
 
-## Goal
-Build a working chat application with a ChatGPT-like interface and core chat features.
+## 2. Exact Doomsday Color System (`frontend/styles.py`)
+Replace the current `#01411c` obsidian emerald palette with this **Doomsday Bio-Hazard / Tactical** palette:
+- **Void Black Background (`.stApp`):** `#050705` with subtle radial toxic green ambient lighting (`radial-gradient(circle at 50% 0%, rgba(0, 255, 102, 0.08), transparent 60%)`) and a faint tactical grid overlay.
+- **Glassmorphism Surface:** `rgba(10, 16, 12, 0.58)` with `backdrop-filter: blur(16px)` and `-webkit-backdrop-filter: blur(16px)`.
+- **Toxic Bio-Green (Primary Neon / AI Brand / Online Status):** `#00FF66` (Glow: `0 0 14px rgba(0, 255, 102, 0.35)`).
+- **Hazard Warning Yellow (Secondary Accent / Borders / User Highlights):** `#FFD60A` (Glow: `0 0 12px rgba(255, 214, 10, 0.3)`).
+- **Text Primary:** `#E6F4EA`
+- **Text Secondary / Muted:** `#8FA898`
 
-## Stack (Python only)
-| Layer | Technology |
-|---|---|
-| Frontend | Streamlit |
-| Backend | FastAPI |
-| AI workflow | LangGraph |
-| LLM | Groq API (`langchain-groq`) |
-| Database | SQLite |
-| Persistence | LangGraph checkpointer and Store |
+## 3. Floating Glassmorphic Top Menu (`frontend/app.py` + `frontend/styles.py`)
+Add a sticky/floating **Glass-Type Tactical Header Menu** at the top of the main view inside `frontend/app.py` (rendered via `st.markdown` HTML/CSS so it doesn't break Streamlit layout):
+- **Glass Container:** `background: rgba(12, 18, 14, 0.55); backdrop-filter: blur(18px); border: 1px solid rgba(255, 214, 10, 0.28); border-radius: 14px;`
+- **Left Slot:** Glowing circular `pak_flag_logo.png` + `PAK GPT // DOOMSDAY CORE` title in `#00FF66`.
+- **Center/Right Glass Nav Pills:** Translucent glass pills (`CHAT TERMINAL`, `MEMORY BANK`, `SYSTEM: ONLINE`) with hover borders shifting from `rgba(0, 255, 102, 0.3)` to `#FFD60A` and a pulsing `#00FF66` status dot.
 
-## Scope
-Implement only what this file lists. Do NOT add voice, video, image generation, file or PDF uploads, web search, RAG, agents or other unrelated features.
+## 4. Component Styling Rules (`frontend/styles.py`)
+1. **Glass Sidebar (`[data-testid="stSidebar"]`):**
+   - Frosted dark glass (`rgba(7, 11, 8, 0.72)`, `backdrop-filter: blur(18px)`) with a `1px solid rgba(0, 255, 102, 0.22)` right border.
+   - **"+ New Chat" Button:** Translucent dark glass button with a `#FFD60A` border, `#00FF66` uppercase bold text, and glowing green/yellow hover transition.
+   - **Chat History Items:** Glass pills (`rgba(255, 255, 255, 0.03)`), active chat highlighted with a `3px solid #FFD60A` left border and `rgba(0, 255, 102, 0.1)` fill.
+   - **Permanent Memory Expander:** Styled as a tactical glass vault box (`border: 1px solid rgba(255, 214, 10, 0.35)`).
 
-## UI reference
-The user's ChatGPT screenshot is the primary UI reference. Analyze it before writing UI code and match the sidebar, chat area, message layout and overall design as closely as Streamlit allows. If no image has been provided, ask for it first.
+2. **Welcome Screen & Chat Bubbles:**
+   - **Welcome Card:** Frosted glass card centered in the main area featuring the glowing circular `pak_flag_logo.png` (`box-shadow: 0 0 20px rgba(0, 255, 102, 0.45)`), `#00FF66` heading, and `#FFD60A` tactical tagline.
+   - **Assistant Message Card:** Frosted glass (`rgba(10, 22, 14, 0.62)`), `backdrop-filter: blur(12px)`, `1px solid rgba(0, 255, 102, 0.35)`, left accent bar `3px solid #00FF66`, circular green-ringed `pak_flag_logo.png` avatar.
+   - **User Message Card:** Frosted glass (`rgba(22, 20, 9, 0.58)`), `backdrop-filter: blur(12px)`, `1px solid rgba(255, 214, 10, 0.35)`, left accent bar `3px solid #FFD60A`, circular yellow-ringed user avatar.
 
-## Features
-1. **Interface:** sidebar with chat history, New Chat button, main chat area, user and AI messages, chat input.
-2. **New Chat:** generate a unique `chat_id` and `thread_id`, save the chat to the database, keep all previous chats.
-3. **Resume Chat:** list all chats in the sidebar; clicking one loads its full history; new messages use the same `chat_id` and `thread_id`.
-4. **Isolation:** every chat has its own LangGraph state. Messages and short-term context never mix between chats.
-5. **Short-term memory:** LangGraph checkpointer keyed by `thread_id`.
-6. **Permanent memory:** relevant user facts kept in a LangGraph Store keyed by `user_id`, available in every chat and after restarts.
+3. **Bottom Chat Input (`[data-testid="stChatInput"]`):**
+   - Floating frosted glass capsule (`rgba(10, 15, 12, 0.78)`, `backdrop-filter: blur(18px)`).
+   - Default border `1px solid rgba(255, 214, 10, 0.45)`, focus border `#00FF66` with outer neon glow.
+   - Send button styled in `#FFD60A` with `#050705` black arrow icon.
 
-## Project structure
-```
-chat-app/
-├── backend/
-│   ├── main.py            # FastAPI app and startup
-│   ├── api/routes.py      # endpoints
-│   ├── schemas.py         # Pydantic models
-│   └── services.py        # chat logic
-├── graph/
-│   ├── state.py
-│   ├── nodes.py
-│   └── workflow.py
-├── database/
-│   ├── connection.py
-│   └── repository.py
-├── memory/
-│   ├── checkpointer.py    # short-term
-│   └── store.py           # permanent
-├── llm/
-│   └── groq_client.py
-├── config/settings.py     # reads .env
-├── frontend/
-│   ├── app.py
-│   ├── api_client.py
-│   └── styles.py
-├── .env.example
-├── requirements.txt
-└── README.md
-```
-
-## Data design
-- `chats`: `chat_id` (PK), `thread_id` (unique), `user_id`, `title`, `created_at`, `updated_at`
-- `messages`: `id` (PK), `chat_id` (FK), `role`, `content`, `created_at`
-- Checkpoints and permanent memory use the tables created by LangGraph.
-- Generate IDs with `uuid4`, not counters. Use a single `user_id` (`user_001`) unless the user asks for accounts.
-- Title a new chat from its first user message.
-
-## LangGraph workflow
-Flow: `START -> load_memory -> generate_response -> save_memory -> END`
-
-- Use `SqliteSaver` and `SqliteStore` from `langgraph-checkpoint-sqlite`, and call `setup()` on both.
-- Keep their connections open for the life of the app, with `check_same_thread=False`.
-- Compile with `builder.compile(checkpointer=..., store=...)`.
-- Invoke with `config={"configurable": {"thread_id": ..., "user_id": ...}}`.
-- Pass only the new user message on each turn; the checkpointer restores earlier ones.
-- `load_memory` reads the namespace `("memories", user_id)` and adds the facts to the system prompt.
-- `save_memory` asks the model for durable facts (name, preferences, goals) and stores only those. Never store passwords or API keys. A failure here must not fail the reply.
-
-## API endpoints
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/chats` | Create a chat |
-| GET | `/chats` | List chats, newest first |
-| GET | `/chats/{chat_id}/messages` | Load history |
-| POST | `/chats/{chat_id}/messages` | Send a message, return the AI reply |
-| GET | `/memory` | Read permanent memory |
-
-The backend looks up `thread_id` from `chat_id`; the frontend never invents it.
-
-## Frontend rules
-- Talk to FastAPI over HTTP only; never import backend modules or open the database.
-- Keep the active `chat_id` in `st.session_state`.
-- Use `st.sidebar`, `st.chat_message` and `st.chat_input`, with custom CSS to match the screenshot.
-- Show a loading indicator and readable error messages.
-
-## Configuration
-`.env.example`:
-```
-GROQ_API_KEY=your_key_here
-GROQ_MODEL=model_id_from_groq_docs
-DATABASE_PATH=chat.db
-BACKEND_URL=http://127.0.0.1:8000
-```
-Never hardcode keys. Check Groq's current model list before choosing a model ID.
-
-## Error handling
-Return clear errors for an unknown chat (404), an empty message (422) and a Groq failure (502). Stop at startup with a clear message if `GROQ_API_KEY` is missing.
-
-## Build order
-1. Analyze the screenshot and plan the architecture.
-2. Create the folders and config.
-3. Implement the database.
-4. Implement the workflow and persistence.
-5. Integrate Groq.
-6. Build the FastAPI endpoints.
-7. Build the Streamlit UI.
-8. Connect and test.
-
-## Deliverables
-Complete working code for every file, with no placeholder implementations, plus `requirements.txt`, `.env.example` and a README with these Windows commands:
-
-```bat
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env
-
-:: Terminal 1
-uvicorn backend.main:app --reload
-
-:: Terminal 2 (activate venv first)
-streamlit run frontend/app.py
-```
-
-## Done when
-- [ ] New Chat creates a separate `chat_id` and `thread_id`.
-- [ ] Old chats load fully and continue with context.
-- [ ] One chat's messages never appear in another.
-- [ ] A fact shared in one chat is recalled in a new chat.
-- [ ] History and memory survive restarting both servers.
+## 5. Typography
+- Load `'Orbitron'` (or `'JetBrains Mono'`) for headings, badges, and the glass menu bar, paired with `'Inter'` for clean Urdu/English chat readability.
