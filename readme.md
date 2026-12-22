@@ -8,6 +8,7 @@ A ChatGPT-like AI chat application built with **Streamlit**, **FastAPI**, **Lang
 - Resume previous chats with full message history and isolated context
 - Short-term per-chat memory via LangGraph `SqliteSaver` checkpointer
 - Permanent cross-chat user memory via LangGraph `SqliteStore`
+- Doomsday theme: a photo backdrop with a live WebGL storm; his green light flares while the AI is thinking
 - Automatic chat titles generated from the first user message
 
 ## Project Structure
@@ -35,7 +36,10 @@ Simple_GPT/
 ├── frontend/
 │   ├── app.py
 │   ├── api_client.py
-│   └── styles.py
+│   ├── styles.py          # Doomsday theme CSS
+│   ├── stage.html         # Animated WebGL backdrop
+│   └── static/            # Photo, avatars and bundled fonts (OFL)
+├── .streamlit/config.toml # Theme colours, static file serving
 ├── .env.example
 ├── requirements.txt
 └── readme.md
