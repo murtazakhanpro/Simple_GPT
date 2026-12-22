@@ -1,98 +1,179 @@
 CHATGPT_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&display=swap');
+
+:root {
+    --bg-void: #050705;
+    --glass-surface: rgba(10, 16, 12, 0.58);
+    --bio-green: #00FF66;
+    --bio-green-glow: 0 0 14px rgba(0, 255, 102, 0.35);
+    --hazard-yellow: #FFD60A;
+    --hazard-yellow-glow: 0 0 12px rgba(255, 214, 10, 0.3);
+    --text-primary: #E6F4EA;
+    --text-muted: #8FA898;
+}
 
 html, body, [class*="css"] {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text-primary);
 }
 
-/* App background - sleek Doomsday obsidian + deep Pakistan green glow */
+/* 1. Void Black Background + Toxic Ambient Light + Faint Tactical Grid */
 .stApp {
-    background:
-        radial-gradient(ellipse 65% 45% at 75% 0%, rgba(16, 185, 129, 0.12), transparent 60%),
-        radial-gradient(ellipse 50% 40% at 15% 100%, rgba(1, 65, 28, 0.28), transparent 60%),
-        #090d0b;
-    color: #eef5f1;
+    background-color: #050705;
+    background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 255, 102, 0.08), transparent 60%),
+        radial-gradient(circle at 85% 90%, rgba(255, 214, 10, 0.04), transparent 45%),
+        linear-gradient(rgba(0, 255, 102, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 102, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+    background-attachment: fixed;
+    color: var(--text-primary);
 }
 
-/* Keep Streamlit top bar minimal and dark */
+/* Minimal translucent Streamlit top bar */
 header[data-testid="stHeader"] {
-    background: rgba(9, 13, 11, 0.85);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(52, 211, 153, 0.14);
+    background: rgba(5, 7, 5, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(0, 255, 102, 0.14);
 }
 
-/* Hide Streamlit decoration strip & footer */
 div[data-testid="stDecoration"] {
     display: none;
 }
+
 footer {
     visibility: hidden;
 }
 
-/* Custom top navbar inside main area */
-.pak-navbar {
+/* 2. Floating Glassmorphic Top Menu */
+@keyframes doomPulse {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 8px #00FF66, 0 0 14px rgba(0, 255, 102, 0.55);
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.55;
+        box-shadow: 0 0 4px #00FF66;
+        transform: scale(0.88);
+    }
+}
+
+.doom-navbar {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 99;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
     padding: 0.65rem 1.1rem;
     margin-bottom: 1.5rem;
+    background: rgba(12, 18, 14, 0.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 214, 10, 0.28);
     border-radius: 14px;
-    background: rgba(13, 21, 17, 0.82);
-    border: 1px solid rgba(52, 211, 153, 0.20);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(0, 255, 102, 0.10);
 }
 
-.pak-navbar-left {
+.doom-navbar-left {
     display: flex;
     align-items: center;
-    gap: 0.7rem;
+    gap: 0.75rem;
 }
 
-.pak-navbar-logo {
-    width: 34px;
-    height: 34px;
+.doom-navbar-logo {
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     object-fit: cover;
-    border: 1.5px solid rgba(52, 211, 153, 0.55);
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
+    border: 2px solid #00FF66;
+    box-shadow: 0 0 14px rgba(0, 255, 102, 0.45);
+    flex-shrink: 0;
 }
 
-.pak-navbar-title {
-    font-size: 1.05rem;
+.doom-navbar-title {
+    font-family: 'Orbitron', 'JetBrains Mono', monospace;
+    font-size: 0.98rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
-    color: #f3faf6;
-    line-height: 1.1;
+    letter-spacing: 0.08em;
+    color: #00FF66;
+    text-shadow: 0 0 12px rgba(0, 255, 102, 0.35);
+    line-height: 1.15;
 }
 
-.pak-navbar-sub {
-    font-size: 0.72rem;
-    color: #8ab39e;
-    margin-top: 1px;
+.doom-navbar-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    color: #8FA898;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 2px;
 }
 
-.pak-navbar-badge {
-    font-size: 0.72rem;
+.doom-navbar-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.doom-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
     font-weight: 600;
-    color: #6ee7b7;
-    background: rgba(1, 65, 28, 0.45);
-    border: 1px solid rgba(52, 211, 153, 0.35);
-    padding: 0.28rem 0.68rem;
+    letter-spacing: 0.08em;
+    color: #E6F4EA;
+    background: rgba(10, 16, 12, 0.58);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 255, 102, 0.30);
     border-radius: 999px;
-    letter-spacing: 0.02em;
+    padding: 0.32rem 0.72rem;
+    transition: all 0.2s ease;
+    cursor: default;
 }
 
-/* Sidebar styling */
+.doom-pill:hover {
+    border-color: #FFD60A;
+    color: #FFD60A;
+    box-shadow: 0 0 12px rgba(255, 214, 10, 0.30);
+}
+
+.doom-pill-status {
+    color: #00FF66;
+    border-color: rgba(0, 255, 102, 0.45);
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.16);
+}
+
+.doom-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #00FF66;
+    animation: doomPulse 1.8s infinite ease-in-out;
+    display: inline-block;
+}
+
+/* 3. Glass Sidebar */
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #070b09 0%, #0b120e 100%);
-    border-right: 1px solid rgba(52, 211, 153, 0.16);
-    min-width: 265px;
+    background: rgba(7, 11, 8, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-right: 1px solid rgba(0, 255, 102, 0.22);
+    box-shadow: inset -1px 0 22px rgba(0, 255, 102, 0.05);
+    min-width: 270px;
 }
 
 section[data-testid="stSidebar"] > div {
-    padding-top: 1.1rem;
+    padding-top: 1.05rem;
 }
 
 .sidebar-brand-row {
@@ -100,211 +181,314 @@ section[data-testid="stSidebar"] > div {
     align-items: center;
     gap: 0.7rem;
     padding: 0.25rem 0.25rem 0.9rem 0.25rem;
-    margin-bottom: 0.85rem;
-    border-bottom: 1px solid rgba(52, 211, 153, 0.16);
+    margin-bottom: 0.95rem;
+    border-bottom: 1px solid rgba(255, 214, 10, 0.24);
 }
 
 .sidebar-logo {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     object-fit: cover;
-    border: 1.5px solid rgba(52, 211, 153, 0.60);
-    box-shadow: 0 0 14px rgba(16, 185, 129, 0.30);
+    border: 2px solid #00FF66;
+    box-shadow: 0 0 14px rgba(0, 255, 102, 0.42);
     flex-shrink: 0;
 }
 
 .sidebar-brand-text {
-    font-size: 1.18rem;
+    font-family: 'Orbitron', 'JetBrains Mono', monospace;
+    font-size: 1.08rem;
     font-weight: 700;
-    letter-spacing: 0.03em;
-    background: linear-gradient(90deg, #f3faf6 0%, #6ee7b7 70%, #10b981 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.08em;
+    color: #00FF66;
+    text-shadow: 0 0 12px rgba(0, 255, 102, 0.35);
     line-height: 1.1;
 }
 
 .sidebar-brand-tag {
-    font-size: 0.68rem;
-    color: #7ea38f;
-    letter-spacing: 0.04em;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.64rem;
+    color: #FFD60A;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    margin-top: 2px;
+    margin-top: 3px;
 }
 
-/* Sidebar buttons */
+/* "+ New Chat" Primary Button */
+section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    font-family: 'Orbitron', 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.78rem;
+    font-weight: 700;
+    justify-content: center;
+    background: rgba(10, 16, 12, 0.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid #FFD60A;
+    color: #00FF66;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.55rem;
+    box-shadow: 0 0 12px rgba(255, 214, 10, 0.18);
+    transition: all 0.2s ease;
+}
+
+section[data-testid="stSidebar"] .stButton > button[kind="primary"]:hover {
+    background: rgba(0, 255, 102, 0.12);
+    border-color: #00FF66;
+    color: #FFD60A;
+    box-shadow: 0 0 16px rgba(0, 255, 102, 0.38), 0 0 10px rgba(255, 214, 10, 0.30);
+}
+
+/* Chat History Glass Pills */
 section[data-testid="stSidebar"] .stButton > button {
     width: 100%;
     text-align: left;
     justify-content: flex-start;
     border-radius: 10px;
-    border: 1px solid transparent;
-    background-color: transparent;
-    color: #d4e3db;
-    padding: 0.56rem 0.8rem;
-    font-size: 0.88rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(0, 255, 102, 0.12);
+    color: #E6F4EA;
+    padding: 0.55rem 0.78rem;
+    font-size: 0.87rem;
     font-weight: 400;
-    transition: all 0.16s ease;
+    transition: all 0.18s ease;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 section[data-testid="stSidebar"] .stButton > button:hover {
-    background: rgba(16, 185, 129, 0.10);
-    border-color: rgba(52, 211, 153, 0.28);
-    color: #ffffff;
+    background: rgba(0, 255, 102, 0.08);
+    border-color: rgba(255, 214, 10, 0.45);
+    color: #FFFFFF;
 }
 
-/* New Chat primary button */
-section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
-    background: linear-gradient(135deg, #01411c 0%, #065f46 100%);
-    border: 1px solid rgba(52, 211, 153, 0.55);
-    color: #f3faf6;
-    font-weight: 600;
-    justify-content: center;
-    padding: 0.62rem 0.9rem;
-    margin-bottom: 0.45rem;
-    box-shadow: 0 4px 16px rgba(1, 65, 28, 0.45);
-}
-
-section[data-testid="stSidebar"] .stButton > button[kind="primary"]:hover {
-    background: linear-gradient(135deg, #025726 0%, #047857 100%);
-    border-color: #6ee7b7;
-    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
-}
-
-/* Active chat item */
+/* Active Chat Highlight */
 .active-chat-btn .stButton > button {
-    background: linear-gradient(90deg, rgba(16, 185, 129, 0.20), rgba(1, 65, 28, 0.12)) !important;
-    border: 1px solid rgba(52, 211, 153, 0.35) !important;
-    border-left: 3px solid #34d399 !important;
-    color: #ffffff !important;
+    background: rgba(0, 255, 102, 0.10) !important;
+    border: 1px solid rgba(0, 255, 102, 0.32) !important;
+    border-left: 3px solid #FFD60A !important;
+    color: #FFFFFF !important;
     font-weight: 500 !important;
+    box-shadow: 0 0 12px rgba(0, 255, 102, 0.14) !important;
 }
 
 .sidebar-section-label {
-    font-size: 0.68rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #6ee7b7;
-    opacity: 0.78;
-    margin: 1rem 0 0.4rem 0.35rem;
+    letter-spacing: 0.12em;
+    color: #FFD60A;
+    opacity: 0.88;
+    margin: 1rem 0 0.42rem 0.3rem;
 }
 
-/* Main chat container width */
+/* Permanent Memory Tactical Glass Vault */
+div[data-testid="stExpander"] {
+    background: rgba(10, 16, 12, 0.58);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 214, 10, 0.35);
+    border-radius: 12px;
+    box-shadow: 0 0 14px rgba(255, 214, 10, 0.08);
+}
+
+div[data-testid="stExpander"] summary {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #FFD60A;
+}
+
+.memory-fact {
+    font-size: 0.81rem;
+    color: #E6F4EA;
+    padding: 0.36rem 0.1rem;
+    border-bottom: 1px solid rgba(0, 255, 102, 0.14);
+}
+
+/* Main Content Container */
 .main .block-container {
-    max-width: 840px;
-    padding-top: 1.1rem;
+    max-width: 860px;
+    padding-top: 1rem;
     padding-bottom: 6.5rem;
 }
 
-/* Welcome hero card */
+/* 4. Welcome Screen Card */
 .welcome-container {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    margin: 8vh auto 2rem auto;
+    margin: 6vh auto 2rem auto;
     padding: 2.6rem 2rem;
-    max-width: 600px;
-    border-radius: 20px;
-    background: linear-gradient(165deg, rgba(14, 24, 19, 0.85), rgba(8, 13, 10, 0.90));
-    border: 1px solid rgba(52, 211, 153, 0.24);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38), 0 0 40px rgba(16, 185, 129, 0.08);
+    max-width: 620px;
+    background: rgba(10, 16, 12, 0.58);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 255, 102, 0.30);
+    border-top: 2px solid #FFD60A;
+    border-radius: 18px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 255, 102, 0.12);
 }
 
 .welcome-logo {
-    width: 78px;
-    height: 78px;
+    width: 84px;
+    height: 84px;
     border-radius: 50%;
     object-fit: cover;
     margin-bottom: 1.15rem;
-    border: 2px solid rgba(52, 211, 153, 0.65);
-    box-shadow: 0 0 28px rgba(16, 185, 129, 0.36);
+    border: 2px solid #00FF66;
+    box-shadow: 0 0 20px rgba(0, 255, 102, 0.45);
 }
 
 .welcome-title {
-    font-size: 2rem;
+    font-family: 'Orbitron', 'JetBrains Mono', monospace;
+    font-size: 1.85rem;
     font-weight: 700;
-    letter-spacing: -0.01em;
-    background: linear-gradient(90deg, #ffffff 0%, #6ee7b7 60%, #10b981 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 0.55rem;
+    letter-spacing: 0.08em;
+    color: #00FF66;
+    text-shadow: 0 0 14px rgba(0, 255, 102, 0.35);
+    margin-bottom: 0.45rem;
+}
+
+.welcome-tagline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #FFD60A;
+    text-shadow: 0 0 10px rgba(255, 214, 10, 0.25);
+    margin-bottom: 0.9rem;
 }
 
 .welcome-subtitle {
-    font-size: 0.95rem;
-    color: #9ec0ae;
-    max-width: 440px;
-    line-height: 1.6;
-}
-
-/* Chat messages */
-div[data-testid="stChatMessage"] {
-    background: rgba(14, 22, 18, 0.72);
-    border: 1px solid rgba(52, 211, 153, 0.14);
-    padding: 0.95rem 1.15rem;
-    border-radius: 16px;
-    margin-bottom: 0.8rem;
-}
-
-div[data-testid="stChatMessage"]:has(div[data-testid="chatAvatarIcon-user"]) {
-    background: linear-gradient(135deg, #01411c 0%, #0a3624 100%);
-    border: 1px solid rgba(52, 211, 153, 0.42);
-    box-shadow: 0 4px 16px rgba(1, 65, 28, 0.30);
-    margin-left: auto;
-    max-width: 82%;
-    border-radius: 18px 18px 4px 18px;
-}
-
-div[data-testid="stChatMessage"] p {
-    color: #eef5f1;
-    font-size: 0.96rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.94rem;
+    color: #8FA898;
+    max-width: 450px;
     line-height: 1.62;
 }
 
-/* Round avatar images inside chat messages */
-div[data-testid="stChatMessageAvatarCustom"] img,
-div[data-testid="stChatMessage"] img {
-    border-radius: 50%;
+/* 5. Chat Message Cards */
+/* Assistant Message Card (default) */
+div[data-testid="stChatMessage"] {
+    background: rgba(10, 22, 14, 0.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 255, 102, 0.35);
+    border-left: 3px solid #00FF66;
+    padding: 0.95rem 1.15rem;
+    border-radius: 14px;
+    margin-bottom: 0.85rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-/* Bottom chat input container */
+/* Assistant Avatar Ring (Bio-Green) */
+div[data-testid="stChatMessage"] div[data-testid="stChatMessageAvatarCustom"] img,
+div[data-testid="stChatMessage"] img {
+    border-radius: 50%;
+    border: 2px solid #00FF66;
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.40);
+}
+
+/* User Message Card */
+div[data-testid="stChatMessage"]:has(div[data-testid="chatAvatarIcon-user"]) {
+    background: rgba(22, 20, 9, 0.58);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 214, 10, 0.35);
+    border-left: 3px solid #FFD60A;
+    margin-left: auto;
+    max-width: 84%;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 12px rgba(255, 214, 10, 0.08);
+}
+
+/* User Avatar Ring (Hazard Yellow) */
+div[data-testid="chatAvatarIcon-user"] {
+    background: rgba(255, 214, 10, 0.16) !important;
+    color: #FFD60A !important;
+    border: 2px solid #FFD60A !important;
+    border-radius: 50% !important;
+    box-shadow: 0 0 12px rgba(255, 214, 10, 0.35) !important;
+}
+
+div[data-testid="stChatMessage"] p {
+    font-family: 'Inter', sans-serif;
+    color: #E6F4EA;
+    font-size: 0.96rem;
+    line-height: 1.64;
+}
+
+div[data-testid="stChatMessage"] code {
+    font-family: 'JetBrains Mono', monospace;
+    color: #00FF66;
+    background: rgba(0, 255, 102, 0.08);
+    border: 1px solid rgba(0, 255, 102, 0.20);
+    border-radius: 5px;
+    padding: 0.1rem 0.35rem;
+}
+
+/* 6. Floating Frosted Glass Chat Input Capsule */
 div[data-testid="stChatInput"] {
-    background: rgba(13, 21, 17, 0.95);
-    border: 1px solid rgba(52, 211, 153, 0.38);
-    border-radius: 24px;
-    max-width: 840px;
+    background: rgba(10, 15, 12, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 214, 10, 0.45);
+    border-radius: 999px;
+    max-width: 860px;
     margin: 0 auto;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.42), 0 0 18px rgba(16, 185, 129, 0.12);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.52), 0 0 14px rgba(255, 214, 10, 0.14);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 div[data-testid="stChatInput"]:focus-within {
-    border-color: #34d399;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.48), 0 0 24px rgba(52, 211, 153, 0.25);
+    border-color: #00FF66;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.58), 0 0 18px rgba(0, 255, 102, 0.35);
 }
 
 div[data-testid="stChatInput"] textarea {
-    color: #f3faf6;
+    font-family: 'Inter', sans-serif;
+    color: #E6F4EA;
     font-size: 0.95rem;
 }
 
-/* Memory expander styling */
-div[data-testid="stExpander"] {
-    background-color: rgba(12, 20, 16, 0.80);
-    border: 1px solid rgba(52, 211, 153, 0.20);
-    border-radius: 12px;
+div[data-testid="stChatInput"] textarea::placeholder {
+    color: #8FA898;
 }
 
-.memory-fact {
-    font-size: 0.82rem;
-    color: #c2ded0;
-    padding: 0.35rem 0;
-    border-bottom: 1px solid rgba(52, 211, 153, 0.12);
+/* Send button in Hazard Yellow with Void Black arrow icon */
+div[data-testid="stChatInput"] button[data-testid="stChatInputSubmitButton"] {
+    background-color: #FFD60A !important;
+    color: #050705 !important;
+    border: none !important;
+    border-radius: 50% !important;
+    box-shadow: 0 0 12px rgba(255, 214, 10, 0.35) !important;
+    transition: all 0.18s ease !important;
+}
+
+div[data-testid="stChatInput"] button[data-testid="stChatInputSubmitButton"]:hover {
+    background-color: #00FF66 !important;
+    color: #050705 !important;
+    box-shadow: 0 0 16px rgba(0, 255, 102, 0.45) !important;
+}
+
+div[data-testid="stChatInput"] button[data-testid="stChatInputSubmitButton"] svg {
+    fill: #050705 !important;
+    color: #050705 !important;
+    stroke: #050705 !important;
+}
+
+/* Subtle horizontal divider inside sidebar */
+section[data-testid="stSidebar"] hr {
+    border-color: rgba(0, 255, 102, 0.18);
 }
 </style>
 """

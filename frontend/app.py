@@ -26,7 +26,7 @@ def _load_logo_assets() -> tuple[bytes | None, str | None]:
 logo_bytes, logo_data_uri = _load_logo_assets()
 
 st.set_page_config(
-    page_title="Pak GPT",
+    page_title="Pak GPT // Doomsday Core",
     page_icon=Image.open(BytesIO(logo_bytes)) if logo_bytes else "🇵🇰",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -94,7 +94,7 @@ if st.session_state.active_chat_id and not st.session_state.messages:
     except APIClientError:
         pass
 
-# --- Sidebar ---
+# --- Glass Sidebar ---
 with st.sidebar:
     sidebar_logo_html = (
         f'<img src="{logo_data_uri}" class="sidebar-logo" alt="Pak GPT Logo" />'
@@ -106,8 +106,8 @@ with st.sidebar:
         <div class="sidebar-brand-row">
             {sidebar_logo_html}
             <div>
-                <div class="sidebar-brand-text">Pak GPT</div>
-                <div class="sidebar-brand-tag">AI Chat Assistant</div>
+                <div class="sidebar-brand-text">PAK GPT</div>
+                <div class="sidebar-brand-tag">Doomsday Core</div>
             </div>
         </div>
         """,
@@ -118,7 +118,7 @@ with st.sidebar:
         _create_new_chat()
         st.rerun()
 
-    st.markdown('<div class="sidebar-section-label">Chats</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sidebar-section-label">Mission Logs</div>', unsafe_allow_html=True)
 
     if not st.session_state.chats:
         st.caption("No conversations yet.")
@@ -139,7 +139,7 @@ with st.sidebar:
                 container.markdown("</div>", unsafe_allow_html=True)
 
     st.markdown("---")
-    with st.expander("Permanent Memory", expanded=False):
+    with st.expander("MEMORY BANK // VAULT", expanded=False):
         try:
             memory_data = api.get_memory()
             facts = memory_data.get("memories", [])
@@ -148,29 +148,36 @@ with st.sidebar:
             else:
                 for item in facts:
                     st.markdown(
-                        f'<div class="memory-fact">• {item["fact"]}</div>',
+                        f'<div class="memory-fact">▸ {item["fact"]}</div>',
                         unsafe_allow_html=True,
                     )
         except APIClientError as exc:
             st.caption(f"Unavailable: {exc}")
 
-# --- Top Navbar ---
+# --- Floating Glassmorphic Top Menu ---
 navbar_logo_html = (
-    f'<img src="{logo_data_uri}" class="pak-navbar-logo" alt="Pak GPT Logo" />'
+    f'<img src="{logo_data_uri}" class="doom-navbar-logo" alt="Pak GPT Logo" />'
     if logo_data_uri
     else ""
 )
 st.markdown(
     f"""
-    <div class="pak-navbar">
-        <div class="pak-navbar-left">
+    <div class="doom-navbar">
+        <div class="doom-navbar-left">
             {navbar_logo_html}
             <div>
-                <div class="pak-navbar-title">Pak GPT</div>
-                <div class="pak-navbar-sub">Fast, persistent AI chat with memory</div>
+                <div class="doom-navbar-title">PAK GPT // DOOMSDAY CORE</div>
+                <div class="doom-navbar-sub">Tactical Neural Interface</div>
             </div>
         </div>
-        <div class="pak-navbar-badge">Online</div>
+        <div class="doom-navbar-pills">
+            <span class="doom-pill">CHAT TERMINAL</span>
+            <span class="doom-pill">MEMORY BANK</span>
+            <span class="doom-pill doom-pill-status">
+                <span class="doom-status-dot"></span>
+                SYSTEM: ONLINE
+            </span>
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -190,9 +197,10 @@ if not st.session_state.messages:
         f"""
         <div class="welcome-container">
             {welcome_logo_html}
-            <div class="welcome-title">Welcome to Pak GPT</div>
+            <div class="welcome-title">PAK GPT</div>
+            <div class="welcome-tagline">DOOMSDAY CORE // TACTICAL AI READY</div>
             <div class="welcome-subtitle">
-                Start a conversation below. Each chat keeps its own context, and key facts about you are remembered across chats.
+                Start a conversation below. Each chat keeps its own isolated context, and key facts about you are preserved permanently across sessions.
             </div>
         </div>
         """,
@@ -209,8 +217,8 @@ else:
         with st.chat_message(role, avatar=avatar):
             st.markdown(msg.get("content", ""))
 
-# --- Chat Input ---
-prompt = st.chat_input("Message Pak GPT...")
+# --- Floating Frosted Glass Chat Input ---
+prompt = st.chat_input("Transmit command to Pak GPT...")
 
 if prompt:
     cleaned_prompt = prompt.strip()
@@ -228,7 +236,7 @@ if prompt:
 
         assistant_avatar = Image.open(BytesIO(logo_bytes)) if logo_bytes else None
         with st.chat_message("assistant", avatar=assistant_avatar):
-            with st.spinner("Thinking..."):
+            with st.spinner("Processing..."):
                 try:
                     response = api.send_message(st.session_state.active_chat_id, cleaned_prompt)
                     st.session_state.messages.append(response["user_message"])
