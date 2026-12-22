@@ -1,16 +1,29 @@
+from html import escape
+from pathlib import Path
+
 import streamlit as st
 
 from api_client import APIClientError, ChatAPIClient
-from styles import CHATGPT_CSS
+from styles import DOOM_CSS
+
+FRONTEND_DIR = Path(__file__).resolve().parent
+AVATARS = {
+    "user": str(FRONTEND_DIR / "static" / "user.svg"),
+    "assistant": str(FRONTEND_DIR / "static" / "doom-avatar.png"),
+}
 
 st.set_page_config(
     page_title="Simple GPT",
-    page_icon="💬",
+    page_icon=AVATARS["assistant"],
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
-st.markdown(CHATGPT_CSS, unsafe_allow_html=True)
+st.markdown(DOOM_CSS, unsafe_allow_html=True)
+
+# Animated backdrop. Its HTML never changes, so Streamlit keeps it alive across reruns.
+with st.container(key="stage"):
+    st.iframe((FRONTEND_DIR / "stage.html").read_text(encoding="utf-8"), height=1)
 
 api = ChatAPIClient()
 
@@ -57,6 +70,11 @@ def _create_new_chat() -> dict | None:
         return None
 
 
+def _message(role: str, index: int):
+    """Chat bubble inside a keyed container, so styles.py can target it by role."""
+    return st.container(key=f"{role}_{index}").chat_message(role, avatar=AVATARS.get(role))
+
+
 _init_state()
 _refresh_chats()
 
@@ -77,7 +95,7 @@ if st.session_state.active_chat_id and not st.session_state.messages:
 with st.sidebar:
     st.markdown('<div class="sidebar-brand">Simple GPT</div>', unsafe_allow_html=True)
 
-    if st.button("+ New Chat", type="primary", key="new_chat_btn", use_container_width=True):
+    if st.button("New chat", type="primary", key="new_chat_btn", use_container_width=True):
         _create_new_chat()
         st.rerun()
 
@@ -91,18 +109,14 @@ with st.sidebar:
             title = chat.get("title") or "New Chat"
             is_active = chat_id == st.session_state.active_chat_id
 
-            container = st.container()
-            if is_active:
-                container.markdown('<div class="active-chat-btn">', unsafe_allow_html=True)
+            container = st.container(key="active_chat") if is_active else st.container()
             if container.button(title, key=f"chat_{chat_id}", use_container_width=True):
                 if not is_active:
                     _select_chat(chat_id)
                     st.rerun()
-            if is_active:
-                container.markdown("</div>", unsafe_allow_html=True)
 
     st.markdown("---")
-    with st.expander("Permanent Memory", expanded=False):
+    with st.expander("Permanent memory", expanded=False):
         try:
             memory_data = api.get_memory()
             facts = memory_data.get("memories", [])
@@ -111,7 +125,7 @@ with st.sidebar:
             else:
                 for item in facts:
                     st.markdown(
-                        f'<div class="memory-fact">• {item["fact"]}</div>',
+                        f'<div class="memory-fact">{escape(item["fact"])}</div>',
                         unsafe_allow_html=True,
                     )
         except APIClientError as exc:
@@ -121,26 +135,26 @@ with st.sidebar:
 if st.session_state.error_message:
     st.error(st.session_state.error_message)
 
+welcome = st.empty()
 if not st.session_state.messages:
-    st.markdown(
+    welcome.markdown(
         """
         <div class="welcome-container">
-            <div class="welcome-title">What can I help with?</div>
+            <div class="welcome-title">What do you ask of Doom?</div>
             <div class="welcome-subtitle">
-                Start a conversation below. Each chat keeps its own context, and key facts about you are remembered across chats.
+                Each chat keeps its own context. Key facts about you are remembered across all of them.
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 else:
-    for msg in st.session_state.messages:
-        role = msg.get("role", "assistant")
-        with st.chat_message(role):
+    for index, msg in enumerate(st.session_state.messages):
+        with _message(msg.get("role", "assistant"), index):
             st.markdown(msg.get("content", ""))
 
 # --- Chat Input ---
-prompt = st.chat_input("Message Simple GPT...")
+prompt = st.chat_input("Ask Doom anything")
 
 if prompt:
     cleaned_prompt = prompt.strip()
@@ -154,11 +168,13 @@ if prompt:
                 st.error(st.session_state.error_message or "Could not create a new chat.")
                 st.stop()
 
-        with st.chat_message("user"):
+        welcome.empty()
+        next_index = len(st.session_state.messages)
+        with _message("user", next_index):
             st.markdown(cleaned_prompt)
 
-        with st.chat_message("assistant"):
-            with st.spinner("Thinking..."):
+        with _message("assistant", next_index + 1):
+            with st.spinner("Doom is thinking…"):
                 try:
                     response = api.send_message(st.session_state.active_chat_id, cleaned_prompt)
                     st.session_state.messages.append(response["user_message"])

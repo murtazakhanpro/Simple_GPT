@@ -1,0 +1,13 @@
+[server]
+# Serves frontend/static/ (bundled fonts) at /app/static/
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "dark"
+primaryColor = "#4fe08f"
+backgroundColor = "#060a08"
+secondaryBackgroundColor = "#0e1713"
+textColor = "#dfe8e1"
