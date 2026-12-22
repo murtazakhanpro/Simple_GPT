@@ -1,11 +1,33 @@
+import base64
+from io import BytesIO
+from pathlib import Path
+
 import streamlit as st
+from PIL import Image
 
 from api_client import APIClientError, ChatAPIClient
 from styles import CHATGPT_CSS
 
+LOGO_PATH = Path(__file__).resolve().parent.parent / "pak_flag_logo.png"
+
+
+@st.cache_data
+def _load_logo_assets() -> tuple[bytes | None, str | None]:
+    if not LOGO_PATH.exists():
+        return None, None
+    img = Image.open(LOGO_PATH).convert("RGBA")
+    buffer = BytesIO()
+    img.save(buffer, format="PNG")
+    png_bytes = buffer.getvalue()
+    data_uri = f"data:image/png;base64,{base64.b64encode(png_bytes).decode('ascii')}"
+    return png_bytes, data_uri
+
+
+logo_bytes, logo_data_uri = _load_logo_assets()
+
 st.set_page_config(
-    page_title="Simple GPT",
-    page_icon="💬",
+    page_title="Pak GPT",
+    page_icon=Image.open(BytesIO(logo_bytes)) if logo_bytes else "🇵🇰",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -60,7 +82,6 @@ def _create_new_chat() -> dict | None:
 _init_state()
 _refresh_chats()
 
-# If active_chat_id was deleted or missing on first load, load the first available chat
 if st.session_state.active_chat_id and not any(
     chat["chat_id"] == st.session_state.active_chat_id for chat in st.session_state.chats
 ):
@@ -75,7 +96,23 @@ if st.session_state.active_chat_id and not st.session_state.messages:
 
 # --- Sidebar ---
 with st.sidebar:
-    st.markdown('<div class="sidebar-brand">Simple GPT</div>', unsafe_allow_html=True)
+    sidebar_logo_html = (
+        f'<img src="{logo_data_uri}" class="sidebar-logo" alt="Pak GPT Logo" />'
+        if logo_data_uri
+        else ""
+    )
+    st.markdown(
+        f"""
+        <div class="sidebar-brand-row">
+            {sidebar_logo_html}
+            <div>
+                <div class="sidebar-brand-text">Pak GPT</div>
+                <div class="sidebar-brand-tag">AI Chat Assistant</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     if st.button("+ New Chat", type="primary", key="new_chat_btn", use_container_width=True):
         _create_new_chat()
@@ -117,15 +154,43 @@ with st.sidebar:
         except APIClientError as exc:
             st.caption(f"Unavailable: {exc}")
 
+# --- Top Navbar ---
+navbar_logo_html = (
+    f'<img src="{logo_data_uri}" class="pak-navbar-logo" alt="Pak GPT Logo" />'
+    if logo_data_uri
+    else ""
+)
+st.markdown(
+    f"""
+    <div class="pak-navbar">
+        <div class="pak-navbar-left">
+            {navbar_logo_html}
+            <div>
+                <div class="pak-navbar-title">Pak GPT</div>
+                <div class="pak-navbar-sub">Fast, persistent AI chat with memory</div>
+            </div>
+        </div>
+        <div class="pak-navbar-badge">Online</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
 # --- Main Chat Area ---
 if st.session_state.error_message:
     st.error(st.session_state.error_message)
 
 if not st.session_state.messages:
+    welcome_logo_html = (
+        f'<img src="{logo_data_uri}" class="welcome-logo" alt="Pak GPT Logo" />'
+        if logo_data_uri
+        else ""
+    )
     st.markdown(
-        """
+        f"""
         <div class="welcome-container">
-            <div class="welcome-title">What can I help with?</div>
+            {welcome_logo_html}
+            <div class="welcome-title">Welcome to Pak GPT</div>
             <div class="welcome-subtitle">
                 Start a conversation below. Each chat keeps its own context, and key facts about you are remembered across chats.
             </div>
@@ -136,18 +201,22 @@ if not st.session_state.messages:
 else:
     for msg in st.session_state.messages:
         role = msg.get("role", "assistant")
-        with st.chat_message(role):
+        avatar = (
+            Image.open(BytesIO(logo_bytes))
+            if (role == "assistant" and logo_bytes)
+            else None
+        )
+        with st.chat_message(role, avatar=avatar):
             st.markdown(msg.get("content", ""))
 
 # --- Chat Input ---
-prompt = st.chat_input("Message Simple GPT...")
+prompt = st.chat_input("Message Pak GPT...")
 
 if prompt:
     cleaned_prompt = prompt.strip()
     if not cleaned_prompt:
         st.warning("Please enter a non-empty message.")
     else:
-        # Automatically create a new chat if none is selected
         if not st.session_state.active_chat_id:
             created = _create_new_chat()
             if not created:
@@ -157,7 +226,8 @@ if prompt:
         with st.chat_message("user"):
             st.markdown(cleaned_prompt)
 
-        with st.chat_message("assistant"):
+        assistant_avatar = Image.open(BytesIO(logo_bytes)) if logo_bytes else None
+        with st.chat_message("assistant", avatar=assistant_avatar):
             with st.spinner("Thinking..."):
                 try:
                     response = api.send_message(st.session_state.active_chat_id, cleaned_prompt)
