@@ -84,16 +84,32 @@ Git ignores `.env`, so your key stays out of the repo.
 
 **3. Start the backend**
 
+Windows (PowerShell):
+
 ```powershell
 .\venv\Scripts\python -m uvicorn backend.main:app
+```
+
+macOS and Linux:
+
+```bash
+./venv/bin/python -m uvicorn backend.main:app
 ```
 
 **4. Start the app in a second terminal**
 
 Run this from the `Simple_GPT` folder too:
 
+Windows (PowerShell):
+
 ```powershell
 .\venv\Scripts\python -m streamlit run frontend/app.py
+```
+
+macOS and Linux:
+
+```bash
+./venv/bin/python -m streamlit run frontend/app.py
 ```
 
 It opens at <http://localhost:8501>. Now ask Doom.
