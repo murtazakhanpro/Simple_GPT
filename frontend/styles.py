@@ -109,6 +109,21 @@ section[data-testid="stSidebar"] [data-testid="stExpander"] details {
 .memory-fact { font-size: 0.98rem; line-height: 1.4; color: var(--steel-dim); padding: 0.4rem 0; border-bottom: 1px solid rgba(210, 171, 85, 0.16); }
 .memory-fact:last-child { border-bottom: 0; }
 
+/* Mode badge (Guest vs Verified Account) */
+.mode-badge {
+    display: block; width: 100%; margin: 0 0 0.6rem; padding: 0.35rem 0.65rem;
+    border-radius: 4px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em;
+    text-align: center;
+}
+.mode-badge--guest {
+    background: rgba(210, 171, 85, 0.12); color: var(--gold);
+    border: 1px solid var(--gold-line);
+}
+.mode-badge--account {
+    background: rgba(109, 255, 171, 0.12); color: var(--arcane);
+    border: 1px solid rgba(109, 255, 171, 0.38);
+}
+
 /* API Key Settings badge */
 .api-key-badge {
     display: inline-block; margin-top: 0.35rem; padding: 0.22rem 0.6rem;

@@ -16,6 +16,7 @@ class Settings:
     gemini_model: str
     database_path: str
     backend_url: str
+    secret_key: str
     default_user_id: str = DEFAULT_USER_ID
 
 
@@ -27,6 +28,7 @@ def get_settings(require_gemini_key: bool = True) -> Settings:
     gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
     database_path = os.getenv("DATABASE_PATH", "chat.db").strip()
     backend_url = os.getenv("BACKEND_URL", "http://127.0.0.1:8000").strip().rstrip("/")
+    secret_key = os.getenv("SECRET_KEY", "").strip() or "doomsday-gpt-local-secret-change-in-prod"
 
     if require_gemini_key and (not gemini_api_key or gemini_api_key == "your_key_here"):
         raise RuntimeError(
@@ -42,5 +44,6 @@ def get_settings(require_gemini_key: bool = True) -> Settings:
         gemini_model=gemini_model,
         database_path=database_path,
         backend_url=backend_url,
+        secret_key=secret_key,
         default_user_id=DEFAULT_USER_ID,
     )

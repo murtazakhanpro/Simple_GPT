@@ -23,6 +23,76 @@ def make_title_from_message(content: str, max_length: int = 50) -> str:
     return cleaned[: max_length - 3].rstrip() + "..."
 
 
+class UserRepository:
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self._conn = conn
+        self._lock = threading.Lock()
+
+    def create_user(
+        self,
+        username: str,
+        email: str,
+        password_hash: str,
+        verification_code: str,
+    ) -> dict[str, Any]:
+        user_id = str(uuid4())
+        now = _utc_now_iso()
+        clean_username = username.strip()
+        clean_email = email.strip().lower()
+
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT INTO users (id, username, email, password_hash, is_verified, verification_code, created_at)
+                VALUES (?, ?, ?, ?, 0, ?, ?)
+                """,
+                (user_id, clean_username, clean_email, password_hash, verification_code, now),
+            )
+            self._conn.commit()
+
+        return {
+            "id": user_id,
+            "username": clean_username,
+            "email": clean_email,
+            "is_verified": 0,
+            "created_at": now,
+        }
+
+    def get_by_email(self, email: str) -> dict[str, Any] | None:
+        clean_email = email.strip().lower()
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM users WHERE lower(email) = ?",
+                (clean_email,),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def get_by_username(self, username: str) -> dict[str, Any] | None:
+        clean_username = username.strip()
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT * FROM users WHERE lower(username) = ?",
+                (clean_username.lower(),),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def get_by_id(self, user_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT id, username, email, is_verified, created_at FROM users WHERE id = ?",
+                (user_id,),
+            ).fetchone()
+        return dict(row) if row else None
+
+    def mark_verified(self, user_id: str) -> None:
+        with self._lock:
+            self._conn.execute(
+                "UPDATE users SET is_verified = 1, verification_code = NULL WHERE id = ?",
+                (user_id,),
+            )
+            self._conn.commit()
+
+
 class ChatRepository:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self._conn = conn
@@ -55,6 +125,7 @@ class ChatRepository:
     def list_chats(self, user_id: str | None = None) -> list[dict[str, Any]]:
         with self._lock:
             if user_id:
+                logger.info("DB query: listing chats for user_id=%s", user_id)
                 rows = self._conn.execute(
                     """
                     SELECT chat_id, thread_id, user_id, title, created_at, updated_at
@@ -148,17 +219,24 @@ class ChatRepository:
 
             return current_title
 
-    def delete_chat(self, chat_id: str) -> bool:
+    def delete_chat(self, chat_id: str, user_id: str | None = None) -> bool:
         """Atomically delete a chat, its messages, and its LangGraph checkpoints.
 
         Permanent cross-chat memories stored in the LangGraph store table are preserved.
+        If user_id is provided, deletion only proceeds if the chat belongs to that user.
         Returns True if the chat existed and was deleted, False otherwise.
         """
         with self._lock:
-            row = self._conn.execute(
-                "SELECT thread_id FROM chats WHERE chat_id = ?",
-                (chat_id,),
-            ).fetchone()
+            if user_id is not None:
+                row = self._conn.execute(
+                    "SELECT thread_id FROM chats WHERE chat_id = ? AND user_id = ?",
+                    (chat_id, user_id),
+                ).fetchone()
+            else:
+                row = self._conn.execute(
+                    "SELECT thread_id FROM chats WHERE chat_id = ?",
+                    (chat_id,),
+                ).fetchone()
             if not row:
                 return False
 
@@ -172,7 +250,13 @@ class ChatRepository:
 
             try:
                 self._conn.execute("DELETE FROM messages WHERE chat_id = ?", (chat_id,))
-                self._conn.execute("DELETE FROM chats WHERE chat_id = ?", (chat_id,))
+                if user_id is not None:
+                    self._conn.execute(
+                        "DELETE FROM chats WHERE chat_id = ? AND user_id = ?",
+                        (chat_id, user_id),
+                    )
+                else:
+                    self._conn.execute("DELETE FROM chats WHERE chat_id = ?", (chat_id,))
 
                 # Clean up LangGraph SqliteSaver tables tied to this chat's thread_id (or chat_id).
                 for cp_table in ("checkpoints", "writes"):
