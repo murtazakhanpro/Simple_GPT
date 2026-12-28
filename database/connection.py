@@ -18,6 +18,16 @@ def create_connection(database_path: str) -> sqlite3.Connection:
 def init_database(conn: sqlite3.Connection) -> None:
     conn.executescript(
         """
+        CREATE TABLE IF NOT EXISTS users (
+            id TEXT PRIMARY KEY,
+            username TEXT UNIQUE NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            is_verified INTEGER DEFAULT 0,
+            verification_code TEXT,
+            created_at TEXT NOT NULL
+        );
+
         CREATE TABLE IF NOT EXISTS chats (
             chat_id TEXT PRIMARY KEY,
             thread_id TEXT UNIQUE NOT NULL,
@@ -41,6 +51,21 @@ def init_database(conn: sqlite3.Connection) -> None:
 
         CREATE INDEX IF NOT EXISTS idx_messages_chat_id_created_at
             ON messages (chat_id, created_at ASC);
+        """
+    )
+
+    # Safely migrate older chats tables that might lack a user_id column.
+    chat_cols = {
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(chats)").fetchall()
+    }
+    if "user_id" not in chat_cols:
+        conn.execute("ALTER TABLE chats ADD COLUMN user_id TEXT NOT NULL DEFAULT 'legacy_user'")
+
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_chats_user_id_updated_at
+            ON chats (user_id, updated_at DESC)
         """
     )
     conn.commit()

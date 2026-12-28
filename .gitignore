@@ -22,3 +22,20 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Todo & AI Agent Files
+todo.md
+TODO.md
+*.todo
+agent.md
+AGENT.md
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.agent/
+.agents/
+.antigravity/
+.cursor/
+.claude/
+.gemini/
+.github/copilot-instructions.md
