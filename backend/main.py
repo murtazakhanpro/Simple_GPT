@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -12,6 +13,11 @@ from graph.workflow import build_chat_workflow
 from llm.gemini_client import create_gemini_llm
 from memory.checkpointer import create_checkpointer
 from memory.store import create_memory_store
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+)
 
 
 @asynccontextmanager
@@ -32,6 +38,7 @@ async def lifespan(app: FastAPI):
         memory_llm=memory_llm,
         checkpointer=checkpointer,
         store=store,
+        settings=settings,
     )
 
     app.state.settings = settings

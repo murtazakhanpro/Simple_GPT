@@ -1,4 +1,5 @@
 import base64
+import logging
 from html import escape
 from pathlib import Path
 
@@ -6,6 +7,8 @@ import streamlit as st
 
 from api_client import APIClientError, ChatAPIClient
 from styles import DOOM_CSS
+
+logger = logging.getLogger(__name__)
 
 FRONTEND_DIR = Path(__file__).resolve().parent
 LOGO_PATH = FRONTEND_DIR / "static" / "doom-avatar.png"
@@ -40,6 +43,8 @@ def _init_state() -> None:
         st.session_state.messages = []
     if "error_message" not in st.session_state:
         st.session_state.error_message = None
+    if "custom_gemini_api_key" not in st.session_state:
+        st.session_state.custom_gemini_api_key = ""
 
 
 def _refresh_chats() -> None:
@@ -71,6 +76,24 @@ def _create_new_chat() -> dict | None:
     except APIClientError as exc:
         st.session_state.error_message = str(exc)
         return None
+
+
+def _delete_chat(chat_id: str) -> None:
+    logger.info("Frontend triggered delete for chat_id=%s", chat_id)
+    was_active = st.session_state.active_chat_id == chat_id
+    try:
+        api.delete_chat(chat_id)
+        if was_active:
+            st.session_state.active_chat_id = None
+            st.session_state.messages = []
+            logger.info("Active chat deleted; reset UI to New Chat state (chat_id=%s)", chat_id)
+        else:
+            logger.info("Inactive chat deleted; kept active chat open (chat_id=%s)", chat_id)
+        st.session_state.error_message = None
+        _refresh_chats()
+    except APIClientError as exc:
+        logger.warning("Failed to delete chat_id=%s: %s", chat_id, exc)
+        st.session_state.error_message = str(exc)
 
 
 def _message(role: str, index: int):
@@ -115,11 +138,18 @@ with st.sidebar:
             title = chat.get("title") or "New Chat"
             is_active = chat_id == st.session_state.active_chat_id
 
-            container = st.container(key="active_chat") if is_active else st.container()
-            if container.button(title, key=f"chat_{chat_id}", use_container_width=True):
-                if not is_active:
-                    _select_chat(chat_id)
-                    st.rerun()
+            row_key = f"active_chat_row_{chat_id}" if is_active else f"chat_row_{chat_id}"
+            with st.container(key=row_key):
+                title_col, del_col = st.columns([0.84, 0.16], gap="small", vertical_alignment="center")
+                title_container = title_col.container(key="active_chat") if is_active else title_col.container()
+                if title_container.button(title, key=f"chat_{chat_id}", use_container_width=True):
+                    if not is_active:
+                        _select_chat(chat_id)
+                        st.rerun()
+                with del_col.container(key=f"del_chat_wrap_{chat_id}"):
+                    if st.button("✕", key=f"del_chat_{chat_id}", help="Delete chat"):
+                        _delete_chat(chat_id)
+                        st.rerun()
 
     st.markdown("---")
     with st.expander("Permanent memory", expanded=False):
@@ -136,6 +166,29 @@ with st.sidebar:
                     )
         except APIClientError as exc:
             st.caption(f"Unavailable: {exc}")
+
+    with st.expander("API Key Settings", expanded=False):
+        st.text_input(
+            "Custom Gemini API Key",
+            type="password",
+            key="custom_gemini_api_key",
+            placeholder="AIza...",
+            help="Optional: Enter your own Google Gemini API key for this session. Leave empty to use the server default.",
+        )
+        st.caption(
+            "Optional: Enter your own Google Gemini API key for this session. "
+            "Leave empty to use the server default."
+        )
+        if st.session_state.custom_gemini_api_key.strip():
+            st.markdown(
+                '<div class="api-key-badge api-key-badge--custom">Custom Session Key</div>',
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                '<div class="api-key-badge api-key-badge--default">Default Server Key</div>',
+                unsafe_allow_html=True,
+            )
 
 # --- Main Chat Area ---
 if st.session_state.error_message:
@@ -182,7 +235,11 @@ if prompt:
         with _message("assistant", next_index + 1):
             with st.spinner("Doom is thinking…"):
                 try:
-                    response = api.send_message(st.session_state.active_chat_id, cleaned_prompt)
+                    response = api.send_message(
+                        st.session_state.active_chat_id,
+                        cleaned_prompt,
+                        custom_api_key=st.session_state.get("custom_gemini_api_key", ""),
+                    )
                     st.session_state.messages.append(response["user_message"])
                     st.session_state.messages.append(response["assistant_message"])
                     st.session_state.error_message = None

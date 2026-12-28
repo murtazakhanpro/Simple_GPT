@@ -69,6 +69,27 @@ section[data-testid="stSidebar"] .st-key-active_chat .stButton > button {
     background: var(--cloak); color: #fff; box-shadow: inset 0 0 0 1px rgba(109, 255, 171, 0.25);
 }
 
+/* Sidebar chat row delete button */
+section[data-testid="stSidebar"] [class*="st-key-del_chat_wrap_"] .stButton > button {
+    justify-content: center; text-align: center;
+    min-height: 2.2rem; width: 2.2rem; padding: 0;
+    border-radius: 4px; background: transparent;
+    color: rgba(163, 179, 169, 0.58);
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+section[data-testid="stSidebar"] [class*="st-key-del_chat_wrap_"] .stButton > button > div {
+    justify-content: center;
+}
+section[data-testid="stSidebar"] [class*="st-key-del_chat_wrap_"] .stButton > button p {
+    font-size: 0.85rem; line-height: 1;
+}
+section[data-testid="stSidebar"] [class*="st-key-del_chat_wrap_"] .stButton > button:hover {
+    background: rgba(180, 58, 42, 0.22);
+    border-color: rgba(255, 120, 102, 0.45);
+    color: #ffb8ac;
+}
+
 /* New chat: a struck gold plate */
 section[data-testid="stSidebar"] .st-key-new_chat_btn button {
     justify-content: center;
@@ -87,6 +108,20 @@ section[data-testid="stSidebar"] [data-testid="stExpander"] details {
 }
 .memory-fact { font-size: 0.98rem; line-height: 1.4; color: var(--steel-dim); padding: 0.4rem 0; border-bottom: 1px solid rgba(210, 171, 85, 0.16); }
 .memory-fact:last-child { border-bottom: 0; }
+
+/* API Key Settings badge */
+.api-key-badge {
+    display: inline-block; margin-top: 0.35rem; padding: 0.22rem 0.6rem;
+    border-radius: 999px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em;
+}
+.api-key-badge--custom {
+    background: rgba(109, 255, 171, 0.12); color: var(--arcane);
+    border: 1px solid rgba(109, 255, 171, 0.38);
+}
+.api-key-badge--default {
+    background: rgba(210, 171, 85, 0.12); color: var(--gold);
+    border: 1px solid var(--gold-line);
+}
 
 /* Welcome */
 [data-testid="stMainBlockContainer"] { max-width: 820px; padding-top: 3.5rem; padding-bottom: 7rem; }

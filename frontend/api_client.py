@@ -17,13 +17,20 @@ class ChatAPIClient:
         self.base_url = raw_url.strip().rstrip("/")
         self.timeout = timeout
 
-    def _request(self, method: str, path: str, json_payload: dict[str, Any] | None = None) -> Any:
+    def _request(
+        self,
+        method: str,
+        path: str,
+        json_payload: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> Any:
         url = f"{self.base_url}{path}"
         try:
             response = requests.request(
                 method=method,
                 url=url,
                 json=json_payload,
+                headers=headers,
                 timeout=self.timeout,
             )
         except requests.exceptions.ConnectionError as exc:
@@ -64,8 +71,25 @@ class ChatAPIClient:
     def get_messages(self, chat_id: str) -> list[dict[str, Any]]:
         return self._request("GET", f"/chats/{chat_id}/messages")
 
-    def send_message(self, chat_id: str, content: str) -> dict[str, Any]:
-        return self._request("POST", f"/chats/{chat_id}/messages", json_payload={"content": content})
+    def send_message(
+        self,
+        chat_id: str,
+        content: str,
+        custom_api_key: str | None = None,
+    ) -> dict[str, Any]:
+        headers: dict[str, str] = {}
+        cleaned_key = (custom_api_key or "").strip()
+        if cleaned_key:
+            headers["X-Gemini-Api-Key"] = cleaned_key
+        return self._request(
+            "POST",
+            f"/chats/{chat_id}/messages",
+            json_payload={"content": content},
+            headers=headers or None,
+        )
 
     def get_memory(self) -> dict[str, Any]:
         return self._request("GET", "/memory")
+
+    def delete_chat(self, chat_id: str) -> dict[str, Any]:
+        return self._request("DELETE", f"/chats/{chat_id}")

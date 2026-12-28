@@ -9,8 +9,13 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.store.base import BaseStore
 
+from config.settings import Settings
 from graph.state import ChatState
-from llm.gemini_client import DOOMSDAY_SYSTEM_PROMPT
+from llm.gemini_client import (
+    DOOMSDAY_SYSTEM_PROMPT,
+    create_gemini_llm,
+    get_request_gemini_api_key,
+)
 from memory.store import memory_namespace
 
 logger = logging.getLogger(__name__)
@@ -70,7 +75,23 @@ def _extract_json_list(raw_text: str) -> list[str]:
     return facts
 
 
-def make_nodes(chat_llm: BaseChatModel, memory_llm: BaseChatModel):
+def make_nodes(
+    chat_llm: BaseChatModel,
+    memory_llm: BaseChatModel,
+    settings: Settings | None = None,
+):
+    def _resolve_chat_llm() -> BaseChatModel:
+        custom_key = get_request_gemini_api_key()
+        if custom_key and settings is not None:
+            return create_gemini_llm(settings, temperature=0.7, api_key=custom_key)
+        return chat_llm
+
+    def _resolve_memory_llm() -> BaseChatModel:
+        custom_key = get_request_gemini_api_key()
+        if custom_key and settings is not None:
+            return create_gemini_llm(settings, temperature=0.0, api_key=custom_key)
+        return memory_llm
+
     def load_memory(state: ChatState, config: RunnableConfig, *, store: BaseStore) -> dict[str, Any]:
         user_id = _get_user_id(config)
         namespace = memory_namespace(user_id)
@@ -102,7 +123,8 @@ def make_nodes(chat_llm: BaseChatModel, memory_llm: BaseChatModel):
             system_content = base_prompt
 
         messages = [SystemMessage(content=system_content), *state.get("messages", [])]
-        response = chat_llm.invoke(messages, config=config)
+        active_chat_llm = _resolve_chat_llm()
+        response = active_chat_llm.invoke(messages, config=config)
         return {"messages": [response]}
 
     def save_memory(state: ChatState, config: RunnableConfig, *, store: BaseStore) -> dict[str, Any]:
@@ -138,7 +160,8 @@ def make_nodes(chat_llm: BaseChatModel, memory_llm: BaseChatModel):
                 ),
             ]
 
-            result = memory_llm.invoke(extraction_messages)
+            active_memory_llm = _resolve_memory_llm()
+            result = active_memory_llm.invoke(extraction_messages)
             content = result.content
             if isinstance(content, str):
                 raw_content = content

@@ -1,8 +1,11 @@
+import logging
 import sqlite3
 import threading
 from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_CHAT_TITLE = "New Chat"
 
@@ -144,3 +147,45 @@ class ChatRepository:
                 return new_title
 
             return current_title
+
+    def delete_chat(self, chat_id: str) -> bool:
+        """Atomically delete a chat, its messages, and its LangGraph checkpoints.
+
+        Permanent cross-chat memories stored in the LangGraph store table are preserved.
+        Returns True if the chat existed and was deleted, False otherwise.
+        """
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT thread_id FROM chats WHERE chat_id = ?",
+                (chat_id,),
+            ).fetchone()
+            if not row:
+                return False
+
+            thread_id = str(row["thread_id"])
+            existing_tables = {
+                r["name"]
+                for r in self._conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()
+            }
+
+            try:
+                self._conn.execute("DELETE FROM messages WHERE chat_id = ?", (chat_id,))
+                self._conn.execute("DELETE FROM chats WHERE chat_id = ?", (chat_id,))
+
+                # Clean up LangGraph SqliteSaver tables tied to this chat's thread_id (or chat_id).
+                for cp_table in ("checkpoints", "writes"):
+                    if cp_table in existing_tables:
+                        self._conn.execute(
+                            f'DELETE FROM "{cp_table}" WHERE thread_id IN (?, ?)',
+                            (thread_id, chat_id),
+                        )
+
+                self._conn.commit()
+            except Exception:
+                self._conn.rollback()
+                raise
+
+        logger.info("SQLite deleted chat_id=%s (thread_id=%s) and associated checkpoints", chat_id, thread_id)
+        return True

@@ -1,6 +1,27 @@
+import logging
+from contextvars import ContextVar, Token
+
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from config.settings import Settings
+
+logger = logging.getLogger(__name__)
+
+# Request-scoped API key kept strictly in memory (never stored in LangGraph state or SQLite).
+_request_gemini_api_key: ContextVar[str | None] = ContextVar("request_gemini_api_key", default=None)
+
+
+def set_request_gemini_api_key(api_key: str | None) -> Token[str | None]:
+    cleaned = (api_key or "").strip() or None
+    return _request_gemini_api_key.set(cleaned)
+
+
+def reset_request_gemini_api_key(token: Token[str | None]) -> None:
+    _request_gemini_api_key.reset(token)
+
+
+def get_request_gemini_api_key() -> str | None:
+    return _request_gemini_api_key.get()
 
 DOOMSDAY_SYSTEM_PROMPT = """You are DoomsDay GPT — an authoritative, sharp, and relentlessly helpful AI assistant.
 
@@ -23,9 +44,21 @@ DOOMSDAY_SYSTEM_PROMPT = """You are DoomsDay GPT — an authoritative, sharp, an
 - Communicate clearly in the user's language (English, Urdu, Roman Urdu, etc.) when possible, keeping answers concise yet thorough."""
 
 
-def create_gemini_llm(settings: Settings, temperature: float = 0.7) -> ChatGoogleGenerativeAI:
+def create_gemini_llm(
+    settings: Settings,
+    temperature: float = 0.7,
+    api_key: str | None = None,
+) -> ChatGoogleGenerativeAI:
+    cleaned_key = (api_key or "").strip()
+    if cleaned_key:
+        logger.info("Using custom session Gemini API key")
+        selected_key = cleaned_key
+    else:
+        logger.info("Using default .env Gemini API key")
+        selected_key = settings.gemini_api_key
+
     return ChatGoogleGenerativeAI(
-        google_api_key=settings.gemini_api_key,
+        google_api_key=selected_key,
         model=settings.gemini_model,
         temperature=temperature,
     )

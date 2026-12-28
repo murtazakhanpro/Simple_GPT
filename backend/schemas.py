@@ -46,6 +46,11 @@ class SendMessageResponse(BaseModel):
     assistant_message: MessageItem
 
 
+class DeleteChatResponse(BaseModel):
+    status: str
+    chat_id: str
+
+
 class MemoryItem(BaseModel):
     key: str
     fact: str
