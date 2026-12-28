@@ -1,5 +1,6 @@
 DOOM_CSS = """
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 @font-face { font-family: "Grenze Gotisch"; src: url("/app/static/fonts/GrenzeGotisch.ttf"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Alegreya Sans"; src: url("/app/static/fonts/AlegreyaSans-Regular.ttf"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Alegreya Sans"; src: url("/app/static/fonts/AlegreyaSans-Italic.ttf"); font-weight: 400; font-style: italic; font-display: swap; }
@@ -15,8 +16,8 @@ DOOM_CSS = """
     --steel-dim: #a3b3a9;
     --gold: #d2ab55;
     --gold-line: rgba(210, 171, 85, 0.38);
-    --display: "Grenze Gotisch", "Palatino Linotype", serif;
-    --body: "Alegreya Sans", "Segoe UI", sans-serif;
+    --display: "OpenAI Sans", "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --body: "OpenAI Sans", "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 /* Base */
@@ -43,10 +44,11 @@ section[data-testid="stSidebar"] {
     z-index: 5;
 }
 .sidebar-brand {
-    font-family: var(--display); font-size: 2.1rem; font-weight: 600; line-height: 1;
+    font-family: var(--display); font-size: 1.45rem; font-weight: 700; line-height: 1.1;
+    letter-spacing: -0.02em;
     color: var(--steel); padding: 0 0.2rem 0.9rem;
+    display: flex; align-items: center; gap: 0.65rem;
 }
-.sidebar-brand { display: flex; align-items: center; gap: 0.7rem; }
 .sidebar-brand img { width: 2.4rem; height: 2.4rem; border-radius: 50%; box-shadow: 0 0 0 1px var(--gold-line); }
 .sidebar-section-label { font-size: 0.95rem; font-weight: 500; color: var(--gold); margin: 0.9rem 0 0.75rem 0.75rem; }
 section[data-testid="stSidebar"] hr { border-color: var(--gold-line); }
@@ -91,7 +93,8 @@ section[data-testid="stSidebar"] [data-testid="stExpander"] details {
 [data-testid="stMainBlockContainer"]:has(.welcome-container) { max-width: 1320px; padding-bottom: 1rem; }
 .welcome-container { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 15rem); max-width: 27rem; }
 .stApp .welcome-title {
-    font-family: var(--display); font-weight: 600; font-size: clamp(3.2rem, 4.7vw, 6rem); line-height: 0.88;
+    font-family: var(--display); font-weight: 700; font-size: clamp(2.8rem, 4.3vw, 5rem); line-height: 1.02;
+    letter-spacing: -0.03em;
     background: linear-gradient(176deg, #f6fbf7 12%, #9fb0a6 48%, #e4ece7 56%, #5d6f65 96%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     padding-bottom: 0.12em; text-wrap: balance;

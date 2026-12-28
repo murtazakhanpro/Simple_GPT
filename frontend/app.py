@@ -8,7 +8,7 @@ from api_client import APIClientError, ChatAPIClient
 from styles import DOOM_CSS
 
 FRONTEND_DIR = Path(__file__).resolve().parent
-LOGO_PATH = FRONTEND_DIR.parent / "pak_flag_logo.png"
+LOGO_PATH = FRONTEND_DIR / "static" / "doom-avatar.png"
 LOGO_URI = f"data:image/png;base64,{base64.b64encode(LOGO_PATH.read_bytes()).decode('ascii')}"
 AVATARS = {
     "user": str(FRONTEND_DIR / "static" / "user.svg"),
@@ -16,7 +16,7 @@ AVATARS = {
 }
 
 st.set_page_config(
-    page_title="Pak GPT",
+    page_title="DoomsDay GPT",
     page_icon=str(LOGO_PATH),
     layout="wide",
     initial_sidebar_state="auto",
@@ -97,7 +97,7 @@ if st.session_state.active_chat_id and not st.session_state.messages:
 # --- Sidebar ---
 with st.sidebar:
     st.markdown(
-        f'<div class="sidebar-brand"><img src="{LOGO_URI}" alt="">Pak GPT</div>',
+        f'<div class="sidebar-brand"><img src="{LOGO_URI}" alt="DoomsDay GPT logo">DoomsDay GPT</div>',
         unsafe_allow_html=True,
     )
 

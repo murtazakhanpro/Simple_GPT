@@ -9,14 +9,14 @@ from config.settings import get_settings
 from database.connection import create_connection, init_database
 from database.repository import ChatRepository
 from graph.workflow import build_chat_workflow
-from llm.groq_client import create_groq_llm
+from llm.gemini_client import create_gemini_llm
 from memory.checkpointer import create_checkpointer
 from memory.store import create_memory_store
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    settings = get_settings(require_groq_key=True)
+    settings = get_settings(require_gemini_key=True)
 
     db_conn = create_connection(settings.database_path)
     init_database(db_conn)
@@ -25,8 +25,8 @@ async def lifespan(app: FastAPI):
     checkpointer, checkpointer_conn = create_checkpointer(settings.database_path)
     store, store_conn = create_memory_store(settings.database_path)
 
-    chat_llm = create_groq_llm(settings, temperature=0.7)
-    memory_llm = create_groq_llm(settings, temperature=0.0)
+    chat_llm = create_gemini_llm(settings, temperature=0.7)
+    memory_llm = create_gemini_llm(settings, temperature=0.0)
     workflow = build_chat_workflow(
         chat_llm=chat_llm,
         memory_llm=memory_llm,
@@ -51,7 +51,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Simple GPT Chat API",
+    title="DoomsDay GPT Chat API",
     version="1.0.0",
     lifespan=lifespan,
 )

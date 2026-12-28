@@ -10,14 +10,12 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.store.base import BaseStore
 
 from graph.state import ChatState
+from llm.gemini_client import DOOMSDAY_SYSTEM_PROMPT
 from memory.store import memory_namespace
 
 logger = logging.getLogger(__name__)
 
-BASE_SYSTEM_PROMPT = (
-    "You are a helpful, clear, and concise AI assistant. "
-    "Answer accurately in the user's language when possible."
-)
+BASE_SYSTEM_PROMPT = DOOMSDAY_SYSTEM_PROMPT
 
 MEMORY_EXTRACTION_PROMPT = """You extract durable, long-term facts about the user from their latest message so they can be remembered across future chats.
 
@@ -91,16 +89,17 @@ def make_nodes(chat_llm: BaseChatModel, memory_llm: BaseChatModel):
 
     def generate_response(state: ChatState, config: RunnableConfig) -> dict[str, Any]:
         memories = state.get("memories") or []
+        base_prompt = (state.get("system_prompt") or "").strip() or BASE_SYSTEM_PROMPT
         if memories:
             memory_lines = "\n".join(f"- {fact}" for fact in memories)
             system_content = (
-                f"{BASE_SYSTEM_PROMPT}\n\n"
+                f"{base_prompt}\n\n"
                 "Known facts about the user from previous conversations:\n"
                 f"{memory_lines}\n\n"
                 "Use these facts naturally when relevant without explicitly reciting them unnecessarily."
             )
         else:
-            system_content = BASE_SYSTEM_PROMPT
+            system_content = base_prompt
 
         messages = [SystemMessage(content=system_content), *state.get("messages", [])]
         response = chat_llm.invoke(messages, config=config)
@@ -140,7 +139,19 @@ def make_nodes(chat_llm: BaseChatModel, memory_llm: BaseChatModel):
             ]
 
             result = memory_llm.invoke(extraction_messages)
-            raw_content = result.content if isinstance(result.content, str) else str(result.content)
+            content = result.content
+            if isinstance(content, str):
+                raw_content = content
+            elif isinstance(content, list):
+                parts = []
+                for block in content:
+                    if isinstance(block, str):
+                        parts.append(block)
+                    elif isinstance(block, dict) and isinstance(block.get("text"), str):
+                        parts.append(block["text"])
+                raw_content = "\n".join(parts)
+            else:
+                raw_content = str(content)
             new_facts = _extract_json_list(raw_content)
 
             if not new_facts:

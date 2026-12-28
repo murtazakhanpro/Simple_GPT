@@ -16,7 +16,7 @@ class ChatNotFoundError(Exception):
 
 
 class LLMServiceError(Exception):
-    """Raised when invoking Groq via LangGraph fails."""
+    """Raised when invoking Gemini via LangGraph fails."""
 
 
 class ChatService:
@@ -63,12 +63,12 @@ class ChatService:
                 config=config,
             )
         except Exception as exc:
-            logger.exception("Groq workflow invocation failed for chat %s: %s", chat_id, exc)
-            raise LLMServiceError(f"Failed to generate response from Groq: {exc}") from exc
+            logger.exception("Gemini workflow invocation failed for chat %s: %s", chat_id, exc)
+            raise LLMServiceError(f"Failed to generate response from Gemini: {exc}") from exc
 
         ai_text = self._extract_latest_ai_text(result)
         if not ai_text:
-            raise LLMServiceError("Groq returned an empty response.")
+            raise LLMServiceError("Gemini returned an empty response.")
 
         user_message = self._repository.add_message(chat_id=chat_id, role="user", content=content)
         assistant_message = self._repository.add_message(
@@ -100,5 +100,13 @@ class ChatService:
                 content = message.content
                 if isinstance(content, str):
                     return content.strip()
+                if isinstance(content, list):
+                    parts = []
+                    for block in content:
+                        if isinstance(block, str):
+                            parts.append(block)
+                        elif isinstance(block, dict) and isinstance(block.get("text"), str):
+                            parts.append(block["text"])
+                    return "\n".join(parts).strip()
                 return str(content).strip()
         return ""
