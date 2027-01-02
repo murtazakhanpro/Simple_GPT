@@ -110,7 +110,7 @@ You need Python 3.10 or newer, Git, and an API key from [Google AI Studio](https
 Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/murtazakhanpro/Simple_GPT.git
+git clone https://github.com/themurtazakhan/Simple_GPT.git
 cd Simple_GPT
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
@@ -121,7 +121,7 @@ copy .env.example .env
 <summary>macOS and Linux</summary>
 
 ```bash
-git clone https://github.com/murtazakhanpro/Simple_GPT.git
+git clone https://github.com/themurtazakhan/Simple_GPT.git
 cd Simple_GPT
 python3 -m venv .venv
 ./.venv/bin/python -m pip install -r requirements.txt
@@ -242,7 +242,7 @@ Simple_GPT/
 
 ## Credits
 
-- **Built & Architected by:** **Ghulam Murtaza Khan** ([GitHub](https://github.com) | [LinkedIn](https://linkedin.com) | [X](https://x.com) | [Portfolio](https://vercel.app))
+- **Built & Architected by:** **Ghulam Murtaza Khan** ([GitHub](https://github.com/themurtazakhan) | [LinkedIn](https://www.linkedin.com/in/themurtazakhan/) | [YouTube](https://www.youtube.com/@themurtazakhan))
 - **Doomsday Theme & UI Design by:** **Vikram** (`vikramdotcom`)
 
 Typography: **Inter** & **Plus Jakarta Sans** (clean neo-grotesque pairing inspired by **OpenAI Sans**).
